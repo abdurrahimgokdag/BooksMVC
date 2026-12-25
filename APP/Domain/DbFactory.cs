@@ -31,6 +31,14 @@ public class DbFactory : IDesignTimeDbContextFactory<Db>
         db.Authors.RemoveRange(authors);
         var genres = db.Genres.ToList();
         db.Genres.RemoveRange(genres);
+        var userRoles = db.UserRoles.ToList();
+        db.UserRoles.RemoveRange(userRoles);
+        var roles = db.Roles.ToList();
+        db.Roles.RemoveRange(roles);
+        var users = db.Users.ToList();
+        db.Users.RemoveRange(users);
+        var statuses = db.Statuses.ToList();
+        db.Statuses.RemoveRange(statuses);
 
         // Reset identity columns (for SQLite):
         // IDs will start from 1
@@ -42,6 +50,14 @@ public class DbFactory : IDesignTimeDbContextFactory<Db>
             "SET SEQ=0 WHERE NAME='Authors'");
         db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
             "SET SEQ=0 WHERE NAME='Genres'");
+        db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                                  "SET SEQ=0 WHERE NAME='UserRoles'");
+        db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                                  "SET SEQ=0 WHERE NAME='Roles'");
+        db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                                  "SET SEQ=0 WHERE NAME='Users'");
+        db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                                  "SET SEQ=0 WHERE NAME='Statuses'");
 
         // Insert new data:
         // Genres (hocadaki Roles'un karşılığı):
@@ -53,6 +69,11 @@ public class DbFactory : IDesignTimeDbContextFactory<Db>
         db.Genres.Add(genre);
         genre = new Genre { Name = "Polisiye" };
         db.Genres.Add(genre);
+        // Roles:
+        var role = new Role { Name = "Admin" };
+        db.Roles.Add(role);
+        role = new Role { Name = "User" };
+        db.Roles.Add(role);
         db.SaveChanges(); // commit changes to the database
 
         // Authors with Books (hocadaki Statuses with Users'ın karşılığı):
@@ -102,6 +123,37 @@ public class DbFactory : IDesignTimeDbContextFactory<Db>
             }
         });
         db.Authors.Add(new Author { FirstName = "Agatha", LastName = "Christie" });
+        // Statuses with Users:
+        db.Statuses.Add(new Status
+        {
+            Title = "Active",
+            Users = new List<User>
+            {
+                new User
+                {
+                    UserName = "admin",
+                    Password = "admin",
+                    RegistrationDate = DateTime.Now,
+                    UserRoles = new List<UserRole>
+                    {
+                        new UserRole { RoleId = db.Roles.Single(
+                            r => r.Name == "Admin").Id }
+                    }
+                },
+                new User
+                {
+                    UserName = "user",
+                    Password = "user",
+                    RegistrationDate = DateTime.Now,
+                    UserRoles = new List<UserRole>
+                    {
+                        new UserRole { RoleId = db.Roles.Single(
+                            r => r.Name == "User").Id }
+                    }
+                }
+            }
+        });
+        db.Statuses.Add(new Status { Title = "Inactive" });
         db.SaveChanges();
     }
 }
